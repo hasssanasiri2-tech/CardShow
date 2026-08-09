@@ -1,56 +1,57 @@
-# Welcome to your Expo app 👋
+# CardShow
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+CardShow runs on the official Next.js App Router with React and TypeScript.
 
-## Get started
+## Requirements
 
-1. Install dependencies
+- Node.js `>=22.13.0`
+- `.env.local` containing the existing CardShow Supabase and TMDB settings (copy `.env.example` and fill it locally)
 
-   ```bash
-   npm install
-   ```
+## Environment variables
 
-2. Start the app
+- `TMDB_API_KEY`: server-only TMDB credential. Never prefix it with `NEXT_PUBLIC_`.
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: browser-safe Supabase publishable/anonymous key. RLS remains the security boundary.
 
-   ```bash
-   npx expo start
-   ```
+`.env.local` is ignored by Git and must never be committed.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Commands
 
 ```bash
-npm run reset-project
+npm install
+npm run dev
+npm run build
+npm run start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+For iPhone development on the same Wi-Fi network:
 
-### Other setup steps
+```bash
+npm run dev:iphone
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+This starts:
 
-## Learn more
+- Next.js on `0.0.0.0:3000`
+- the local TMDB development proxy on `127.0.0.1:3005`
 
-To learn more about developing your project with Expo, look at the following resources:
+## Architecture
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- `app/page.tsx` is the stable server mount point.
+- `components/CardShowApp.tsx` owns interactive client UI.
+- browser data requests use same-origin routes under `app/api/`.
+- TMDB credentials remain server-side.
+- Supabase browser/server clients remain separated under `utils/supabase/`.
+- `components/auth/AuthProvider.tsx` owns the persistent session and PKCE callback exchange.
+- `services/` contains user-scoped Supabase operations and sanitized error reporting.
+- Watch List data uses Supabase as the authenticated cloud source with localStorage as the offline and legacy-data fallback.
+- Episode progress, ratings, reviews, lists, profiles, social activity, notifications, and storage use the reconciled Supabase schema.
 
-## Join the community
+## Supabase
 
-Join our community of developers creating universal apps.
+The deployed project must include the reconciled tables and RLS policies for `profiles`, `watchlist`, `episode_progress`, `ratings`, `reviews`, `review_likes`, `review_comments`, `lists`, `list_items`, `friendships`, `follows`, `notifications`, and `activity_events`, plus the `avatars` and `review-images` buckets.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+All browser writes include the active authenticated user ID and are constrained by RLS. CardShow never uses a service-role key in the frontend.
+
+The `.openai/hosting.json` project metadata is retained, but the local and
+production application runtime is official Next.js.
