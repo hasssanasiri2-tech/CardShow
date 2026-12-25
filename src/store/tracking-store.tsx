@@ -1,3 +1,4 @@
+import { sampleMode } from '@/services/samples';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
@@ -17,7 +18,7 @@ import {
   tmdbImage,
 } from '@/services/tmdb';
 
-const STORAGE_KEY = 'cardshow.tracked-shows.v1';
+const STORAGE_KEY = sampleMode ? 'cardshow.samples.v1' : 'cardshow.tracked-shows.v1';
 
 type TrackingContextValue = {
   shows: TrackedShow[];
@@ -82,6 +83,7 @@ function trackedFromTmdb(
 }
 
 async function loadTmdbStarterShows() {
+  if (sampleMode) return [];
   const trending = await getTrendingTv();
   const summaries = trending?.results.slice(0, 6) ?? [];
   const details = await Promise.all(

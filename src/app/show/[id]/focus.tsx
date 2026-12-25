@@ -707,7 +707,7 @@ export default function ShowFocusScreen() {
 
   useEffect(() => {
     let active = true;
-    if (!id || !show) return;
+    if (!id) return;
     setExpandedEpisodeId(null);
     setEpisodes([]);
     getTvSeason(id, season).then((result) => {
@@ -715,7 +715,7 @@ export default function ShowFocusScreen() {
       const nextEpisodes = result?.episodes ?? [];
       setEpisodes(nextEpisodes);
       if (nextEpisodes.length) {
-        const targetEpisode = Math.max(1, show.currentEpisode || 1);
+        const targetEpisode = Math.max(1, show?.currentEpisode || 1);
         const targetIndex = Math.max(
           0,
           nextEpisodes.findIndex((episode) => episode.episode_number === targetEpisode),
@@ -724,7 +724,7 @@ export default function ShowFocusScreen() {
         setExpandedEpisodeId(
           focusedEpisode.id
             ? String(focusedEpisode.id)
-            : `${show.id}:S${focusedEpisode.season_number}E${focusedEpisode.episode_number}`,
+            : `${id}:S${focusedEpisode.season_number}E${focusedEpisode.episode_number}`,
         );
         requestAnimationFrame(() => {
           episodeListRef.current?.scrollToIndex({
@@ -737,7 +737,7 @@ export default function ShowFocusScreen() {
     return () => {
       active = false;
     };
-  }, [id, season, show?.id]);
+  }, [id, season, show?.currentEpisode]);
 
   useEffect(() => {
     if (activeTab !== 'Episodes') {
@@ -746,7 +746,7 @@ export default function ShowFocusScreen() {
   }, [activeTab]);
 
   const returnToShow = useCallback(() => {
-    router.replace('/watchlist');
+    router.dismissTo('/watchlist');
   }, [router]);
 
   function close() {
@@ -804,7 +804,7 @@ export default function ShowFocusScreen() {
       return episodeId === expandedEpisodeId;
     }) ?? episodes[0] ?? null;
   const focusedFallbackId = focusedEpisode
-    ? `${show.id}:S${focusedEpisode.season_number}E${focusedEpisode.episode_number}`
+    ? `${id}:S${focusedEpisode.season_number}E${focusedEpisode.episode_number}`
     : null;
   const focusedEpisodeId = focusedEpisode
     ? focusedEpisode.id
@@ -952,7 +952,7 @@ export default function ShowFocusScreen() {
                     Season {Math.max(1, show.currentSeason)} · Episode {Math.max(1, show.currentEpisode)}
                   </Text>
                   <Text style={styles.positionProgress}>
-                    {show.watchedEpisodesCount} episodes watched · {Math.round(show.progress * 100)}%
+                    {show.watchedEpisodesCount} {show.watchedEpisodesCount === 1 ? 'episode' : 'episodes'} watched · {Math.round(show.progress * 100)}%
                   </Text>
                 </View>
                 {trailer && (
@@ -1045,6 +1045,7 @@ export default function ShowFocusScreen() {
                           <EpisodeFocusItem index={index} scrollY={episodeScrollY}>
                             <View style={[styles.episodeRow, active && styles.episodeRowFocused]}>
                               <Pressable
+                                accessibilityLabel={`Mark episode ${episode.episode_number} ${watched ? 'unwatched' : 'watched'}`}
                                 accessibilityRole="checkbox"
                                 accessibilityState={{ checked: watched }}
                                 onPress={() =>

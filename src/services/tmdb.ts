@@ -1,3 +1,4 @@
+import { sampleMode, samplePage, sampleSeason, sampleDetails } from "./samples";
 const TMDB_API_ROOT = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_ROOT = 'https://image.tmdb.org/t/p';
 
@@ -264,6 +265,7 @@ export function tmdbImage(path: string | null | undefined, size = 'w780') {
 }
 
 export async function getTvShowDetails(id: string) {
+  if (sampleMode) return sampleDetails(id);
   if (!isTmdbId(id)) return Promise.resolve(null);
   const details = await tmdbFetch<TmdbShowDetails>(
     `/tv/${id}?append_to_response=translations,alternative_titles`,
@@ -427,11 +429,13 @@ export function selectTvLogo(logos: TmdbLogo[], originalLanguage?: string) {
 }
 
 export function getTvSeason(id: string, season: number) {
+  if (sampleMode) return Promise.resolve(sampleSeason(id, season));
   if (!isTmdbId(id)) return Promise.resolve(null);
   return tmdbFetch<TmdbSeason>(`/tv/${id}/season/${season}`);
 }
 
 export async function searchTv(query: string, page = 1) {
+  if (sampleMode) return samplePage(query.trim());
   const normalized = query.trim();
   if (!normalized) return Promise.resolve<TmdbTvPage | null>(null);
   return normalizeEnglishTvPage(await tmdbFetch<TmdbTvPage>(
@@ -440,6 +444,7 @@ export async function searchTv(query: string, page = 1) {
 }
 
 export async function getTrendingTv() {
+  if (sampleMode) return samplePage();
   return normalizeEnglishTvPage(await tmdbFetch<TmdbTvPage>('/trending/tv/week'));
 }
 

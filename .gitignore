@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+expo-env.d.ts
+dist/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+*.pem
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.jks
+.DS_Store
+npm-debug.log*

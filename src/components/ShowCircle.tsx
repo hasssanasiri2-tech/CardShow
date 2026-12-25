@@ -67,7 +67,7 @@ export function ShowCircle({ title, image, progress, onPress }: ShowCircleProps)
             </>
           )}
         </Svg>
-        <Image source={{ uri: image }} style={styles.image} />
+        <Image source={image ? { uri: image } : undefined} style={styles.image} />
       </View>
       <Text numberOfLines={1} style={styles.title}>
         {title}

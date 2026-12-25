@@ -14,16 +14,19 @@ export default function ShowProgressScreen() {
   const show = getShow(id);
   const [tmdbEpisodes, setTmdbEpisodes] = useState<TmdbEpisode[] | null>(null);
 
+  const currentSeason = Math.max(1, show?.currentSeason ?? 1);
+  const showId = show?.id;
   useEffect(() => {
-    if (!show) return;
+    if (!showId) return;
+    setTmdbEpisodes(null);
     let active = true;
-    getTvSeason(id, Math.max(1, show.currentSeason)).then((season) => {
+    getTvSeason(showId, currentSeason).then((season) => {
       if (active) setTmdbEpisodes(season?.episodes ?? []);
     });
     return () => {
       active = false;
     };
-  }, [id, show]);
+  }, [showId, currentSeason]);
 
   if (!isHydrated) {
     return (
@@ -50,20 +53,16 @@ export default function ShowProgressScreen() {
     );
   }
 
-  const currentSeason = Math.max(1, show.currentSeason);
-  const episodes =
-    tmdbEpisodes?.map((episode) => ({
-      id: String(episode.id),
-      season: episode.season_number,
-      episode: episode.episode_number,
-      name: episode.name,
-    })) ??
-    Array.from({ length: show.totalEpisodesCount }, (_, index) => ({
-      id: `${show.id}:S${currentSeason}E${index + 1}`,
-      season: currentSeason,
-      episode: index + 1,
-      name: `Episode ${index + 1}`,
-    }));
+  if (!tmdbEpisodes) {
+    return <SafeAreaView style={styles.screen}><Text style={styles.empty}>Loading episodes…</Text></SafeAreaView>;
+  }
+
+  const episodes = tmdbEpisodes.map(episode => ({
+    id: String(episode.id),
+    season: episode.season_number,
+    episode: episode.episode_number,
+    name: episode.name,
+  }));
 
   return (
     <SafeAreaView style={styles.screen}>

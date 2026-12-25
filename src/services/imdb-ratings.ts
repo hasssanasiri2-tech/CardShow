@@ -9,6 +9,7 @@ type ImdbRatingProvider = {
 
 const datasetProvider: ImdbRatingProvider = {
   async getRating(imdbId) {
+    if (!process.env.EXPO_PUBLIC_IMDB_BASE_URL) return null;
     if (!/^tt\d+$/.test(imdbId)) {
       console.warn('IMDb dataset error:', 'Invalid IMDb ID');
       return null;
@@ -16,7 +17,7 @@ const datasetProvider: ImdbRatingProvider = {
 
     try {
       const response = await fetch(
-        `/api/imdb-rating/${encodeURIComponent(imdbId)}`,
+        `${process.env.EXPO_PUBLIC_IMDB_BASE_URL}/api/imdb-rating/${encodeURIComponent(imdbId)}`,
         { cache: 'no-store' },
       );
       const payload = (await response.json()) as {
