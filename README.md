@@ -1,6 +1,6 @@
 # CardShow
 
-Expo SDK 55, Expo Router and React Native. Use Node 22.13+ and run these commands from the checkout on expo-recovery.
+Expo SDK 58, Expo Router and React Native. Use Node 24 LTS and run these commands from the checkout on expo-recovery.
 
 ```sh
 npm ci

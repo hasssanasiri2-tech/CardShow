@@ -12,21 +12,22 @@ export default function ShowProgressScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getShow, isHydrated, toggleEpisode } = useTracking();
   const show = getShow(id);
-  const [tmdbEpisodes, setTmdbEpisodes] = useState<TmdbEpisode[] | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; episodes: TmdbEpisode[] }>();
 
   const currentSeason = Math.max(1, show?.currentSeason ?? 1);
   const showId = show?.id;
+  const key = showId + ":" + currentSeason;
+  const tmdbEpisodes = loaded?.key === key ? loaded.episodes : null;
   useEffect(() => {
     if (!showId) return;
-    setTmdbEpisodes(null);
     let active = true;
     getTvSeason(showId, currentSeason).then((season) => {
-      if (active) setTmdbEpisodes(season?.episodes ?? []);
+      if (active) setLoaded({ key, episodes: season?.episodes ?? [] });
     });
     return () => {
       active = false;
     };
-  }, [showId, currentSeason]);
+  }, [showId, currentSeason, key]);
 
   if (!isHydrated) {
     return (

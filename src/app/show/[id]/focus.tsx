@@ -335,7 +335,7 @@ function ProductionCompanyBadge({
   company: ProductionCompany;
 }) {
   const logoUrl = tmdbImage(company.logo_path, 'w185');
-  const [logoFailed, setLogoFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const meaningfulWords = company.name
     .trim()
     .split(/\s+/)
@@ -354,19 +354,16 @@ function ProductionCompanyBadge({
         ? primaryWord
         : primaryWord.slice(0, 3).toUpperCase() || 'TV';
 
-  useEffect(() => {
-    setLogoFailed(false);
-  }, [logoUrl]);
 
   return (
     <View
       accessibilityLabel={company.name}
       style={styles.productionCompanyLogoContainer}>
-      {logoUrl && !logoFailed ? (
+      {logoUrl && logoUrl !== failedUrl ? (
         <Image
           onError={() => {
             console.info('Final rendered type:', 'fallback text');
-            setLogoFailed(true);
+            setFailedUrl(logoUrl);
           }}
           onLoad={() => console.info('Final rendered type:', 'logo')}
           resizeMode="contain"
@@ -481,6 +478,10 @@ function CinematicLighting() {
 
 export default function ShowFocusScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <ShowFocus key={id} id={id} />;
+}
+
+function ShowFocus({ id }: { id: string }) {
   const router = useRouter();
   const { height, width } = useWindowDimensions();
   const {
@@ -534,10 +535,10 @@ export default function ShowFocusScreen() {
   });
 
   useEffect(() => {
-    transition.value = withTiming(1, {
+    transition.set(withTiming(1, {
       duration: 400,
       easing: Easing.out(Easing.cubic),
-    });
+    }));
   }, [transition]);
 
   useEffect(() => {
@@ -614,16 +615,7 @@ export default function ShowFocusScreen() {
 
   useEffect(() => {
     let active = true;
-    setImdbRating(null);
-    setImdbVotes(null);
-    setImdbRatingStatus('loading');
-
-    if (!id) {
-      setImdbRatingStatus('unavailable');
-      return () => {
-        active = false;
-      };
-    }
+    if (!id) return;
 
     console.info('TMDB ID:', id);
 
@@ -708,8 +700,6 @@ export default function ShowFocusScreen() {
   useEffect(() => {
     let active = true;
     if (!id) return;
-    setExpandedEpisodeId(null);
-    setEpisodes([]);
     getTvSeason(id, season).then((result) => {
       if (!active) return;
       const nextEpisodes = result?.episodes ?? [];
@@ -739,24 +729,18 @@ export default function ShowFocusScreen() {
     };
   }, [id, season, show?.currentEpisode]);
 
-  useEffect(() => {
-    if (activeTab !== 'Episodes') {
-      setExpandedEpisodeId(null);
-    }
-  }, [activeTab]);
-
   const returnToShow = useCallback(() => {
     router.dismissTo('/watchlist');
   }, [router]);
 
   function close() {
-    transition.value = withTiming(
+    transition.set(withTiming(
       0,
       { duration: 280, easing: Easing.inOut(Easing.cubic) },
       (finished) => {
         if (finished) runOnJS(returnToShow)();
       },
-    );
+    ));
   }
 
   useEffect(() => {
@@ -880,7 +864,10 @@ export default function ShowFocusScreen() {
               showsVerticalScrollIndicator={false}>
             <View style={styles.tabs}>
               {TABS.map((tab) => (
-                <Pressable key={tab} onPress={() => setActiveTab(tab)} style={styles.tab}>
+                <Pressable key={tab} onPress={() => {
+                  if (tab !== 'Episodes') setExpandedEpisodeId(null);
+                  setActiveTab(tab);
+                }} style={styles.tab}>
                   <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
                     {tab}
                   </Text>
@@ -978,6 +965,7 @@ export default function ShowFocusScreen() {
                       key={number}
                       onPress={() => {
                         setExpandedEpisodeId(null);
+                        if (number !== season) setEpisodes([]);
                         setSeason(number);
                       }}
                       style={[styles.seasonButton, season === number && styles.activeSeasonButton]}>
@@ -1592,12 +1580,12 @@ export default function ShowFocusScreen() {
 
 const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: '#000' },
-  blackBase: { ...StyleSheet.absoluteFillObject, backgroundColor: '#000' },
-  decorativeLayer: { ...StyleSheet.absoluteFillObject, zIndex: 1, overflow: 'hidden' },
+  blackBase: { ...StyleSheet.absoluteFill, backgroundColor: '#000' },
+  decorativeLayer: { ...StyleSheet.absoluteFill, zIndex: 1, overflow: 'hidden' },
   foregroundLayer: { flex: 1, zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   atmosphereCircle: { position: 'absolute', overflow: 'hidden', borderRadius: 999, opacity: 0.14 },
   circleImage: { width: '100%', height: '100%' },
-  circleShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.48)' },
+  circleShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.48)' },
   panelShell: {
     borderRadius: 26,
     shadowColor: '#000',
@@ -1607,7 +1595,7 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
   purpleAmbient: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 26,
     backgroundColor: 'rgba(139,92,246,0.025)',
     shadowColor: theme.colors.accent,
@@ -1621,7 +1609,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     backgroundColor: '#08080A',
   },
-  panelBackdrop: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
+  panelBackdrop: { ...StyleSheet.absoluteFill, width: '100%', height: '100%', resizeMode: 'cover' },
   close: {
     position: 'absolute', zIndex: 5, top: 22, right: 22, width: 38, height: 38,
     borderRadius: 19, alignItems: 'center', justifyContent: 'center',

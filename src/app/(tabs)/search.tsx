@@ -17,7 +17,6 @@ export default function Search() {
   const term = query.trim();
   useEffect(() => {
     let active = true;
-    setResults(undefined);
     const timer = setTimeout(
       async () => {
         const page = await (term ? searchTv(term) : getTrendingTv());
@@ -37,7 +36,10 @@ export default function Search() {
         accessibilityLabel="Search series"
         style={styles.input}
         value={query}
-        onChangeText={setQuery}
+        onChangeText={(value) => {
+          if (value.trim() !== term) setResults(undefined);
+          setQuery(value);
+        }}
         placeholder="Search TV shows"
         autoCorrect={false}
         returnKeyType="search"

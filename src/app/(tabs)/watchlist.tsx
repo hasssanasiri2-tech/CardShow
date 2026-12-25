@@ -41,7 +41,7 @@ export default function WatchList() {
                   ))}
                 </ScrollView>
               </View>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={styles.panel}>

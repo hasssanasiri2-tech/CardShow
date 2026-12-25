@@ -8,10 +8,12 @@ const paths = {
   profile: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
 };
 
+export const unstable_settings = { anchor: 'watchlist' };
+
 export default function TabLayout() {
   return (
     <Tabs
-      initialRouteName="watchlist"
+      backBehavior="initialRoute"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: theme.colors.accent,
