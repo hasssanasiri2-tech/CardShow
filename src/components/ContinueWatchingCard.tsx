@@ -1,4 +1,4 @@
-import { ImageBackground, Pressable, StyleSheet, Text } from 'react-native';
+import { ImageBackground, Platform, Pressable, StyleSheet, Text } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -34,6 +34,19 @@ export function ContinueWatchingCard({
     const position = (scrollX.value - index * itemWidth) / itemWidth;
     const distance = Math.abs(position);
 
+    const shadowOpacity = interpolate(
+      position,
+      [-1, -0.58, -0.24, 0, 0.24, 0.58, 1],
+      [0, 0.05, 0.42, 0.72, 0.42, 0.05, 0],
+      Extrapolation.CLAMP,
+    );
+    const shadowRadius = interpolate(
+      position,
+      [-1, -0.52, -0.2, 0, 0.2, 0.52, 1],
+      [0, 3, 9, 15, 9, 3, 0],
+      Extrapolation.CLAMP,
+    );
+
     return {
       borderWidth: interpolate(distance, [0, 0.3, 1], [1.5, 1, 0.6], Extrapolation.CLAMP),
       borderColor: interpolateColor(
@@ -58,18 +71,9 @@ export function ContinueWatchingCard({
         [1, 5, 12, 5, 1],
         Extrapolation.CLAMP,
       ),
-      shadowOpacity: interpolate(
-        position,
-        [-1, -0.58, -0.24, 0, 0.24, 0.58, 1],
-        [0, 0.05, 0.42, 0.72, 0.42, 0.05, 0],
-        Extrapolation.CLAMP,
-      ),
-      shadowRadius: interpolate(
-        position,
-        [-1, -0.52, -0.2, 0, 0.2, 0.52, 1],
-        [0, 3, 9, 15, 9, 3, 0],
-        Extrapolation.CLAMP,
-      ),
+      ...(Platform.OS === 'web'
+        ? { boxShadow: `0 0 ${shadowRadius}px rgba(139, 92, 246, ${shadowOpacity})` }
+        : { shadowOpacity, shadowRadius }),
       elevation: interpolate(
         position,
         [-1, -0.45, 0, 0.45, 1],
@@ -145,7 +149,7 @@ export function ContinueWatchingCard({
         onPress={onPress}
         style={styles.pressable}>
         <ImageBackground
-          source={{ uri: show.image }}
+          source={show.image ? { uri: show.image } : undefined}
           imageStyle={styles.image}
           style={styles.card}>
           <Animated.View style={[styles.content, animatedDetailsStyle]}>

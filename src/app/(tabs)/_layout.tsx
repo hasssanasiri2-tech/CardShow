@@ -1,6 +1,9 @@
 import { Tabs } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { theme } from '@/constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WatchListGlass } from '@/components/WatchListGlass';
+import { watchListLayout as layout } from '@/constants/watchListLayout';
 
 const paths = {
   search: 'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
@@ -11,6 +14,7 @@ const paths = {
 export const unstable_settings = { anchor: 'watchlist' };
 
 export default function TabLayout() {
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       backBehavior="initialRoute"
@@ -36,9 +40,36 @@ export default function TabLayout() {
         ),
       })}
     >
-      <Tabs.Screen name="search" options={{ title: 'Search' }} />
-      <Tabs.Screen name="watchlist" options={{ title: 'Watch List' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen
+        name="search"
+        options={{ title: 'Search', tabBarAccessibilityLabel: 'Search' }}
+      />
+      <Tabs.Screen
+        name="watchlist"
+        options={{
+          title: 'Watch List',
+          tabBarAccessibilityLabel: 'Watch List',
+          tabBarShowLabel: false,
+          tabBarBackground: WatchListGlass,
+          tabBarStyle: {
+            position: 'absolute',
+            left: '50%',
+            marginLeft: -layout.barWidth / 2,
+            bottom: bottom + layout.barBottomGap,
+            width: layout.barWidth,
+            height: layout.barHeight,
+            paddingBottom: 0,
+            paddingHorizontal: 0,
+            borderTopWidth: 0,
+            backgroundColor: 'transparent',
+            elevation: 0,
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: 'Profile', tabBarAccessibilityLabel: 'Profile' }}
+      />
     </Tabs>
   );
 }
